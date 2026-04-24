@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Password Checker</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #0d0820;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      padding: 2rem 1rem;
+    }
+
+    .card {
+      background: #1a1035;
+      border-radius: 24px;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 460px;
+      border: 1px solid #2d1f56;
+    }
+
+    .icon-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      height: 56px;
+      background: #261a4a;
+      border-radius: 14px;
+      border: 1.5px solid #3d2e6e;
+      font-size: 26px;
+      margin: 0 auto 14px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #9b8ec4;
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .field-wrap {
+      position: relative;
+      margin-bottom: 1rem;
+    }
+
+    .pw-input {
+      width: 100%;
+      background: #261a4a;
+      border: 1.5px solid #3d2e6e;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 15px;
+      padding: 13px 46px 13px 16px;
+      outline: none;
+      font-family: 'Courier New', monospace;
+      letter-spacing: 0.04em;
+      transition: border-color 0.2s;
+    }
+
+    .pw-input::placeholder {
+      color: #6b5a99;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    .pw-input:focus {
+      border-color: #7f77dd;
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #7b68b0;
+      font-size: 18px;
+      padding: 4px;
+      line-height: 1;
+      transition: color 0.15s;
+    }
+
+    .eye-btn:hover { color: #c4b8f0; }
+
+    /* Strength section */
+    #strengthSection { display: none; }
+
+    .strength-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .strength-lbl { font-size: 12px; color: #7b68b0; }
+
+    .strength-val { font-size: 12px; font-weight: 600; }
+
+    .bar-track {
+      height: 6px;
+      background: #2d1f56;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.4s ease, background 0.4s ease;
+      width: 0%;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 1rem;
+    }
+
+    .pill {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid;
+      transition: all 0.2s;
+    }
+
+    .pill-pass {
+      background: #0f3d28;
+      border-color: #1d9e75;
+      color: #5dcaa5;
+    }
+
+    .pill-fail {
+      background: #261a4a;
+      border-color: #3d2e6e;
+      color: #6b5a99;
+    }
+
+    .tips-wrap { margin-bottom: 0.5rem; }
+
+    .tip-item {
+      font-size: 12px;
+      color: #9b8ec4;
+      padding: 4px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tip-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #534ab7;
+      flex-shrink: 0;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #2d1f56;
+      margin: 1.4rem 0;
+    }
+
+    .section-lbl {
+      font-size: 11px;
+      color: #7b68b0;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+    }
+
+    .gen-box {
+      background: #261a4a;
+      border: 1.5px solid #3d2e6e;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .gen-pw {
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      color: #c4b8f0;
+      word-break: break-all;
+      flex: 1;
+    }
+
+    .gen-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: #3d2e6e;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      color: #c4b8f0;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: background 0.15s;
+    }
+
+    .icon-btn:hover { background: #534ab7; }
+
+    .use-btn {
+      width: 100%;
+      margin-top: 12px;
+      background: #534ab7;
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 13px;
+      cursor: pointer;
+      transition: background 0.2s;
+      letter-spacing: 0.01em;
+    }
+
+    .use-btn:hover { background: #7f77dd; }
+
+    .toast {
+      margin-top: 12px;
+      background: #1d9e75;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 8px;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+
+    <div class="icon-box">&#128272;</div>
+    <h1>Password Checker</h1>
+    <p class="subtitle">Type or generate a password to test its strength</p>
+
+    <!-- Input -->
+    <div class="field-wrap">
+      <input class="pw-input" type="password" id="pwInput"
+             placeholder="Enter or generate a password..."
+             oninput="analyze()" />
+      <button class="eye-btn" onclick="toggleEye()" title="Show/Hide">&#128065;</button>
+    </div>
+
+    <!-- Strength Section -->
+    <div id="strengthSection">
+      <div class="strength-row">
+        <span class="strength-lbl">Strength</span>
+        <span class="strength-val" id="strengthVal"></span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" id="barFill"></div>
+      </div>
+      <div class="pills" id="pills"></div>
+      <div class="tips-wrap" id="tips"></div>
+      
+      <!-- Backend Database Status -->
+      <div id="leakAlert" style="margin-top: 1rem; text-align: center; font-size: 13px; font-weight: 600; display: none; padding: 10px; border-radius: 8px; transition: opacity 0.3s;"></div>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- Generator -->
+    <p class="section-lbl">Generate a strong password</p>
+    <div class="gen-box">
+      <span class="gen-pw" id="genPw">Click &#8635; to generate a password</span>
+      <div class="gen-actions">
+        <button class="icon-btn" onclick="generatePw()" title="Generate new">&#8635;</button>
+        <button class="icon-btn" onclick="copyGen()" title="Copy">&#128203;</button>
+      </div>
+    </div>
+
+    <button class="use-btn" onclick="usePw()">Use this password &rarr;</button>
+    <div class="toast" id="toast">&#10003; Copied to clipboard!</div>
+
+  </div>
+
+  <script>
+    let showPw = false;
+    let lastGen = '';
+    let debounceTimer;
+
+    function toggleEye() {
+      const inp = document.getElementById('pwInput');
+      showPw = !showPw;
+      inp.type = showPw ? 'text' : 'password';
+      document.querySelector('.eye-btn').innerHTML = showPw ? '&#128584;' : '&#128065;';
+    }
+
+    function analyze() {
+      const pw = document.getElementById('pwInput').value;
+      const sec = document.getElementById('strengthSection');
+      const leakAlert = document.getElementById('leakAlert');
+      
+      if (!pw) { 
+        sec.style.display = 'none'; 
+        leakAlert.style.display = 'none';
+        return; 
+      }
+      sec.style.display = 'block';
+      leakAlert.style.display = 'none'; // Hide alert while user is modifying text
+
+      const checks = [
+        { label: '8+ chars',  pass: pw.length >= 8 },
+        { label: '12+ chars', pass: pw.length >= 12 },
+        { label: 'Uppercase', pass: /[A-Z]/.test(pw) },
+        { label: 'Lowercase', pass: /[a-z]/.test(pw) },
+        { label: 'Numbers',   pass: /[0-9]/.test(pw) },
+        { label: 'Symbols',   pass: /[^A-Za-z0-9]/.test(pw) },
+      ];
+
+      document.getElementById('pills').innerHTML = checks.map(c =>
+        `<span class="pill ${c.pass ? 'pill-pass' : 'pill-fail'}">
+          ${c.pass ? '&#10003;' : '&#9675;'} ${c.label}
+        </span>`
+      ).join('');
+
+      const score = checks.filter(c => c.pass).length;
+      const levels = [
+        { w: '12%',  color: '#E24B4A', text: 'Very Weak' },
+        { w: '28%',  color: '#E24B4A', text: 'Weak' },
+        { w: '45%',  color: '#EF9F27', text: 'Fair' },
+        { w: '62%',  color: '#EF9F27', text: 'Good' },
+        { w: '80%',  color: '#1D9E75', text: 'Strong' },
+        { w: '100%', color: '#0F6E56', text: 'Very Strong' },
+      ];
+      const lvl = levels[Math.min(score, 5)];
+
+      document.getElementById('barFill').style.width = lvl.w;
+      document.getElementById('barFill').style.background = lvl.color;
+
+      const val = document.getElementById('strengthVal');
+      val.textContent = lvl.text;
+      val.style.color = lvl.color;
+
+      const tipMessages = [];
+      if (pw.length < 8)          tipMessages.push('Use at least 8 characters');
+      else if (pw.length < 12)    tipMessages.push('Aim for 12+ characters for better security');
+      if (!/[A-Z]/.test(pw))      tipMessages.push('Add an uppercase letter (A–Z)');
+      if (!/[a-z]/.test(pw))      tipMessages.push('Add a lowercase letter (a–z)');
+      if (!/[0-9]/.test(pw))      tipMessages.push('Include at least one number (0–9)');
+      if (!/[^A-Za-z0-9]/.test(pw)) tipMessages.push('Add a special character like !@#$%^&*');
+
+      document.getElementById('tips').innerHTML = tipMessages.map(t =>
+        `<div class="tip-item"><div class="tip-dot"></div>${t}</div>`
+      ).join('');
+
+      // Stop previous database check if user keeps typing
+      clearTimeout(debounceTimer);
+      
+      // Wait 500ms after user stops typing to ping the database
+      debounceTimer = setTimeout(() => {
+        checkLeakStatus(pw);
+      }, 500);
+    }
+
+    // Ping Flask Backend to check if the password is leaked
+    async function checkLeakStatus(password) {
+      const leakAlert = document.getElementById('leakAlert');
+      try {
+        const response = await fetch('/api/check_password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: password })
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          leakAlert.style.display = 'block';
+          leakAlert.textContent = data.message;
+          
+          if (data.is_leaked) {
+            leakAlert.style.background = 'rgba(226, 75, 74, 0.15)';
+            leakAlert.style.color = '#E24B4A';
+            leakAlert.style.border = '1px solid #E24B4A';
+          } else {
+            leakAlert.style.background = 'rgba(29, 158, 117, 0.15)';
+            leakAlert.style.color = '#1D9E75';
+            leakAlert.style.border = '1px solid #1D9E75';
+          }
+        }
+      } catch (error) {
+        console.error("Error connecting to backend:", error);
+      }
+    }
+
+    function generatePw() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%^&*';
+      lastGen = Array.from({ length: 18 }, () =>
+        chars[Math.floor(Math.random() * chars.length)]
+      ).join('');
+      document.getElementById('genPw').textContent = lastGen;
+    }
+
+    function copyGen() {
+      if (!lastGen) return;
+      navigator.clipboard.writeText(lastGen).then(showToast);
+    }
+
+    function usePw() {
+      if (!lastGen) generatePw();
+      const inp = document.getElementById('pwInput');
+      inp.value = lastGen;
+      inp.type = 'text';
+      showPw = true;
+      document.querySelector('.eye-btn').innerHTML = '&#128584;';
+      analyze();
+    }
+
+    function showToast() {
+      const t = document.getElementById('toast');
+      t.style.opacity = '1';
+      setTimeout(() => t.style.opacity = '0', 2200);
+    }
+
+    generatePw();
+  </script>
+
+</body>
+</html>
